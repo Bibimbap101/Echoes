@@ -15,6 +15,7 @@ export default function Privacy() {
       <ul>
         <li>It never sells or shares your data, and shows it to no one but you.</li>
         <li>It never changes anything in your Spotify account. It can only read.</li>
+        <li>To play song clips in Wrapped, it looks up the song and artist name in Apple's public iTunes search, from the Echoes server, so Apple never sees who is listening.</li>
       </ul>
       <h2>Leaving</h2>
       <p>

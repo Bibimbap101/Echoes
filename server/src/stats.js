@@ -380,6 +380,13 @@ export async function wrapped(userId, query) {
   };
 }
 
+// The 30-second clip from iTunes search results, only when the artist matches (a wrong song is worse than none).
+export function pickPreview(results, artist) {
+  const want = String(artist).toLowerCase().split(/,| & | feat/)[0].trim();
+  if (!want) return null;
+  return results.find((r) => r.previewUrl && r.artistName?.toLowerCase().includes(want))?.previewUrl ?? null;
+}
+
 // First time you played an artist or song, searched by exact name (any case). Artists win over songs.
 export async function firstListened(userId, { q }) {
   const name = String(q ?? '').trim();

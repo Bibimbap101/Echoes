@@ -246,38 +246,129 @@ h2 { font-size: 1.4rem; font-weight: 800; letter-spacing: -0.025em; }
 .story-actions { display: flex; gap: 12px; align-items: center; }
 .story-actions .pill:disabled { opacity: 0.4; cursor: default; }
 
-/* The card scales with the stage's width (cqw can't measure the box it's on), so the saved image matches what you see. */
+/* The card scales with the stage's width (cqw can't measure the box it's on), so the saved image matches what you see.
+   Mixtape look: dark or paper card, one accent (--a, picked at random in Wrapped.jsx), one pattern. */
 .story-card {
-  position: relative; aspect-ratio: 9 / 16; border-radius: 16px; overflow: hidden;
-  display: flex; flex-direction: column; padding: 8cqw 7cqw 14cqw; color: var(--text); font-size: 4.2cqw; font-family: Figtree, system-ui, sans-serif;
+  --bgc: #121212; --f: #f2f0ea; --faint: color-mix(in srgb, var(--f) 14%, transparent);
+  position: relative; aspect-ratio: 9 / 16; border-radius: 16px; overflow: hidden; background: var(--bgc); color: var(--f);
+  display: flex; flex-direction: column; padding: 8cqw 7cqw 14cqw; font-size: 4.2cqw; font-family: Figtree, system-ui, sans-serif;
 }
-.story-card.on-light { color: var(--black); }
+.story-card.on-light { --bgc: #edebe4; --f: #121212; }
+.story-card.pad-bottom { padding-bottom: 60cqw; }
+.story-card.pad-top { padding-top: 60cqw; }
+.sc-body { position: relative; z-index: 1; display: flex; flex-direction: column; flex: 1; min-height: 0; }
+.k-teaser .sc-body { justify-content: center; align-items: center; text-align: center; }
+.k-big .sc-body { justify-content: center; }
+.story-card .tease { font-weight: 800; font-size: 2.15em; letter-spacing: -0.035em; line-height: 1.08; margin-bottom: 0.45em; }
 .story-card .k { font-weight: 700; font-size: 1em; line-height: 1.35; opacity: 0.9; }
 .story-card .big { font-weight: 900; letter-spacing: -0.045em; line-height: 0.95; }
-.story-card .huge { font-size: 4.4em; margin-top: auto; }
+.story-card .huge { font-size: 4.4em; color: var(--a); }
+.story-card.on-light .huge { color: var(--f); }
 .story-card .unit { font-size: 1.6em; font-weight: 800; margin-top: 0.2em; }
 .story-card .fact { margin-top: 1.2em; }
 .story-card .name { font-size: 2.5em; margin: 0.15em 0 0.3em; overflow-wrap: anywhere; }
 .story-card .title { font-size: 2.1em; margin-bottom: 0.6em; }
-.story-card .accent { color: var(--acc); }
+.story-card .accent { color: var(--a); }
+.story-card.on-light .accent { color: #121212; background: var(--a); padding: 0 0.2em; } /* accents read as label tape on paper */
 .story-card .dim { display: block; opacity: 0.7; font-weight: 600; }
 .story-art { width: 78%; aspect-ratio: 1; object-fit: cover; border-radius: 50%; margin: 1.2em auto 1em; display: block; background: rgb(0 0 0 / 0.2); }
 .story-art.square { border-radius: 8px; width: 72%; }
-.story-art.small { width: 58%; margin: 0 auto 1.2em; }
+.story-art.hero { width: 60%; margin: 0 auto 1.6em; box-shadow: 0 0 0 2.2cqw var(--bgc), 0 0 0 3.2cqw var(--a), 0 0 0 5.4cqw var(--bgc), 0 0 0 6cqw var(--f); }
+.story-art.hero, .story-art.pop, .target, .pin, .sum-art { animation: sc-pop 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
 .story-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.9em; }
 .story-list li { display: grid; grid-template-columns: 1.2em 3.2em minmax(0, 1fr); gap: 0.7em; align-items: center; }
-.story-list .n { color: var(--acc); font-size: 1.3em; }
+.story-list .n { color: var(--a); font-size: 1.3em; }
+.story-card.on-light .story-list .n { color: inherit; }
 .story-list img, .story-list .ph { width: 3.2em; height: 3.2em; border-radius: 4px; object-fit: cover; }
 .story-list b, .story-list .dim { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.story-list li, .eras p { animation: sc-rise 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.story-list li:nth-child(2), .eras p:nth-child(2), .tape li:nth-child(2) span { animation-delay: 0.06s; }
+.story-list li:nth-child(3), .eras p:nth-child(3), .tape li:nth-child(3) span { animation-delay: 0.12s; }
+.story-list li:nth-child(4), .eras p:nth-child(4), .tape li:nth-child(4) span { animation-delay: 0.18s; }
+.story-list li:nth-child(5), .eras p:nth-child(5), .tape li:nth-child(5) span { animation-delay: 0.24s; }
+.eras p:nth-child(n + 6) { animation-delay: 0.3s; }
 .eras { display: grid; gap: 0.55em; }
 .eras p { display: grid; grid-template-columns: 3em minmax(0, 1fr); }
-.eras b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.eras b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; justify-self: start; max-width: 100%; }
+.tape { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5em; justify-items: start; }
+.tape li { display: flex; align-items: center; gap: 0.6em; font-weight: 900; font-size: 2em; letter-spacing: -0.035em; line-height: 1.1; }
+.tape b { font-size: 0.45em; width: 1em; }
+.tape span { background: var(--a); color: #121212; padding: 0 0.2em; overflow-wrap: anywhere; animation: sc-tape 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.target {
+  width: 62cqw; aspect-ratio: 1; border-radius: 50%; margin-top: 1.4em; display: flex; align-items: center; justify-content: center;
+  background: repeating-radial-gradient(circle, var(--f) 0 1.8cqw, transparent 1.8cqw 3.6cqw);
+}
+.target img, .target .ph { width: 17cqw; height: 17cqw; margin: 0 -2.5cqw; object-fit: cover; background: var(--a); box-shadow: 0 0 0 1cqw var(--bgc); }
+.target :nth-child(2) { width: 23cqw; height: 23cqw; z-index: 1; }
+.pin {
+  width: 30cqw; aspect-ratio: 1; border-radius: 8cqw; rotate: 8deg; background: var(--a); border: 1cqw solid var(--f); color: #121212;
+  display: grid; place-items: center; font-size: 15cqw; line-height: 1; margin-bottom: 1.4em;
+}
 .traits { display: grid; gap: 1em; margin-top: 0.8em; }
+.sum-art {
+  position: relative; margin-bottom: 1.4em; padding: 3cqw 3cqw 3cqw 12cqw; border-radius: 10px;
+  background: conic-gradient(var(--f) 25%, transparent 0 50%, var(--f) 0 75%, transparent 0) 0 0 / 5cqw 5cqw;
+}
+.sum-art .story-art { width: 100%; margin: 0; aspect-ratio: 1.25; border-radius: 6px; }
+.sum-stamp {
+  position: absolute; left: 1.5cqw; bottom: 3cqw; writing-mode: vertical-rl; rotate: 180deg; font-weight: 900; font-size: 9cqw;
+  letter-spacing: -0.05em; line-height: 1; color: var(--a); -webkit-text-stroke: 0.6cqw var(--bgc); paint-order: stroke fill;
+}
 .summary { display: grid; grid-template-columns: 1fr 1fr; gap: 1.1em 0.8em; }
 .summary b { display: block; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .summary .stat { font-size: 1.7em; font-weight: 900; letter-spacing: -0.03em; }
-.story-card .mark { position: absolute; left: 7cqw; bottom: 5cqw; font-weight: 900; font-size: 1.05em; letter-spacing: -0.03em; color: var(--acc); }
+.stamp {
+  position: absolute; left: 0; right: 0; bottom: 14cqw; z-index: 1; text-align: center; font-weight: 900; font-size: 36cqw; letter-spacing: -0.07em;
+  line-height: 0.8; color: var(--a); rotate: -5deg; -webkit-text-stroke: 1.2cqw var(--bgc); paint-order: stroke fill;
+  animation: sc-rise 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) 0.1s both;
+}
+.stamp.long { font-size: 22cqw; }
+.pad-bottom .stamp { bottom: 22cqw; }
+.story-card .mark { position: absolute; left: 7cqw; bottom: 5cqw; z-index: 2; font-weight: 900; font-size: 1.05em; letter-spacing: -0.03em; color: var(--acc); }
 .story-card.on-light .mark { color: var(--black); }
+.story-song { width: var(--story-w); text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* Hand-drawn line that draws itself in */
+.doodle {
+  position: absolute; left: 0; width: 100%; height: 30%; fill: none; stroke: var(--f); stroke-width: 1.2; stroke-dasharray: 1;
+  pointer-events: none; animation: sc-draw 1.6s ease-out 0.15s both;
+}
+.saving .story-card, .saving .story-card * { animation: none !important; } /* Save image: finished look, not the first frame */
+.doodle.top { top: 4%; }
+.doodle.bottom { bottom: 8%; }
+
+/* Patterns are all drawn from the bottom-left corner; Wrapped.jsx mirrors them (scale) into another corner.
+   Bold bands for teasers, faint full-card textures for reveals and lists. */
+.pat { position: absolute; left: 0; right: 0; bottom: 0; pointer-events: none; animation: sc-band 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.pat.top { top: 0; bottom: auto; }
+.pat.rings { height: 60cqw; background: repeating-radial-gradient(circle at 0 100%, var(--f) 0 1.6cqw, transparent 1.6cqw 3.4cqw); }
+.pat.rings.sweep { background: repeating-radial-gradient(circle at 0 100%, var(--a) 0 1.6cqw, transparent 1.6cqw 3.4cqw); }
+.pat.sweep {
+  mask: conic-gradient(from var(--ang) at 0 100%, #000 0 22deg, transparent 22deg);
+  animation: sc-band 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both, sc-sweep 2.6s ease-in-out infinite alternate;
+}
+.pat.stripes { height: 38cqw; background: repeating-linear-gradient(90deg, var(--f) 0 2.2cqw, transparent 2.2cqw 4.4cqw); }
+.pat.checker { height: 40cqw; background: conic-gradient(var(--f) 25%, transparent 0 50%, var(--f) 0 75%, transparent 0) 0 0 / 9cqw 9cqw; }
+.pat.dots { height: 46cqw; background: radial-gradient(circle, var(--a) 2.6cqw, transparent 2.8cqw) 0 0 / 10cqw 10cqw; }
+.pat.arc { height: 52cqw; background: radial-gradient(circle at 50% 100%, var(--a) 0 50cqw, transparent calc(50cqw + 1px)); }
+.pat.grid, .pat.dotgrid, .pat.lines, .pat.hatch, .pat.circle, .pat.corner { top: 0; bottom: 0; } /* full-card, after .top on purpose */
+.pat.grid { background: linear-gradient(var(--faint) 1px, transparent 1px) 0 0 / 10cqw 10cqw, linear-gradient(90deg, var(--faint) 1px, transparent 1px) 0 0 / 10cqw 10cqw; }
+.pat.dotgrid { background: radial-gradient(circle, color-mix(in srgb, var(--f) 28%, transparent) 0.5cqw, transparent 0.65cqw) 0 0 / 6cqw 6cqw; }
+.pat.lines { background: repeating-linear-gradient(var(--faint) 0 1px, transparent 1px 8cqw); }
+.pat.hatch { background: repeating-linear-gradient(45deg, var(--a) 0 1.5px, transparent 1.5px 2.6cqw) 0 100% / 46% 30cqw no-repeat; }
+.pat.circle {
+  background: radial-gradient(circle at -12% 108%, transparent 0 46cqw, var(--a) 46cqw calc(46cqw + 1.5px), transparent calc(46cqw + 1.5px) 52cqw,
+    var(--a) 52cqw calc(52cqw + 1.5px), transparent calc(52cqw + 1.5px));
+}
+.pat.corner { background: repeating-radial-gradient(circle at 0 100%, var(--f) 0 1.2cqw, transparent 1.2cqw 2.6cqw) 0 100% / 50% 40cqw no-repeat; }
+.pat.corner.sweep { background: repeating-radial-gradient(circle at 0 100%, var(--a) 0 1.2cqw, transparent 1.2cqw 2.6cqw) 0 100% / 50% 40cqw no-repeat; }
+@property --ang { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+@keyframes sc-sweep { from { --ang: -22deg; } to { --ang: 90deg; } }
+@keyframes sc-band { from { opacity: 0; transform: translateY(30%); } }
+@keyframes sc-rise { from { opacity: 0; transform: translateY(1.5em); } }
+@keyframes sc-pop { from { opacity: 0; transform: scale(0.8); } }
+@keyframes sc-tape { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+@keyframes sc-draw { from { stroke-dashoffset: 1; } }
 
 @keyframes fade { from { opacity: 0; } }
 
@@ -407,6 +498,7 @@ h2 { font-size: 1.4rem; font-weight: 800; letter-spacing: -0.025em; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+  .pat.sweep { animation: none; } /* a looping sweep at 0.01ms would flicker */
 }
 @media (prefers-reduced-transparency: reduce) {
   .controls, .side { backdrop-filter: none; background: var(--bg); }

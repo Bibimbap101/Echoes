@@ -1,6 +1,17 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parseRange, streaks, zonedMidnight, personality } from './stats.js';
+import { parseRange, streaks, zonedMidnight, personality, pickPreview } from './stats.js';
+
+test('pickPreview: only a clip by the same artist', () => {
+  const results = [
+    { artistName: 'Cover Band', previewUrl: 'a' },
+    { artistName: 'Phoebe Bridgers', previewUrl: 'b' },
+  ];
+  assert.equal(pickPreview(results, 'phoebe bridgers'), 'b');
+  assert.equal(pickPreview(results, 'Phoebe Bridgers, Conor Oberst'), 'b'); // first credited artist is enough
+  assert.equal(pickPreview(results, 'Mitski'), null);
+  assert.equal(pickPreview(results, ''), null);
+});
 
 test('personality: night-heavy, loyal listener', () => {
   const p = personality({ streams: 100, night: 50, morning: 5, uniqueArtists: 10, uniqueTracks: 40, top5Streams: 70, skipRate: null });

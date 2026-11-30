@@ -17,3 +17,24 @@ for (const name of ['summary', 'clock', 'timeline', 'streak', 'skips', 'recent',
 }
 statsRouter.get('/library', async (req, res) => res.json(await stats.library(req.user, req.query)));
 statsRouter.get('/first', async (req, res) => res.json(await stats.firstListened(req.user._id, req.query)));
+
+// Song clips for Wrapped. Spotify no longer gives new apps preview clips, so ask Apple's public iTunes search.
+// Only the song and artist name go out, from the server, so Apple never sees who is listening.
+const previews = new Map(); // shortcut: per-server memory, empties on restart; fine for a handful of users
+statsRouter.get('/preview', async (req, res) => {
+  const name = String(req.query.name ?? '').slice(0, 200);
+  const artist = String(req.query.artist ?? '').slice(0, 200);
+  if (!name.trim() || !artist.trim()) return res.status(400).json({ error: 'name and artist are required' });
+  const key = `${name}\n${artist}`.toLowerCase();
+  if (!previews.has(key)) {
+    try {
+      const params = new URLSearchParams({ term: `${artist} ${name}`, entity: 'song', limit: '10' });
+      const r = await fetch(`https://itunes.apple.com/search?${params}`, { signal: AbortSignal.timeout(4000) });
+      if (!r.ok) return res.json({ url: null }); // rate limited or down: try again next time
+      previews.set(key, stats.pickPreview((await r.json()).results ?? [], artist));
+    } catch {
+      return res.json({ url: null });
+    }
+  }
+  res.json({ url: previews.get(key) });
+});
