@@ -40,10 +40,11 @@ const pick = (list, not) => {
   return opts[Math.floor(Math.random() * opts.length)];
 };
 
-// Neighbouring cards never repeat a color or a pattern.
-function randomLooks(kinds) {
+// Neighbouring cards never repeat a color or a pattern. Cards with cover art sometimes use it, blurred, as the background.
+function randomLooks(cards) {
   let prev = {};
-  return kinds.map((kind) => (prev = {
+  return cards.map(({ kind, cover }) => (prev = {
+    cover: cover && Math.random() < 0.6 ? cover : null,
     paper: Math.random() < 0.4,
     acc: pick(ACCENTS, prev.acc),
     pat: pick(PATTERNS[kind], prev.pat),
@@ -85,11 +86,12 @@ function Count({ n }) {
 }
 
 function Card({ c, look }) {
-  const band = BANDS.includes(look.pat);
+  const band = !look.cover && BANDS.includes(look.pat);
   const pad = band ? (look.top ? 'pad-top' : 'pad-bottom') : '';
+  const skin = look.cover ? 'on-cover' : look.paper ? 'on-light' : '';
   return (
-    <div className={`story-card k-${c.kind} ${look.paper ? 'on-light' : ''} ${pad}`} style={{ '--a': look.acc }} aria-label={c.label}>
-      <Pattern {...look} />
+    <div className={`story-card k-${c.kind} ${skin} ${pad}`} style={{ '--a': look.acc }} aria-label={c.label}>
+      {look.cover ? <><img className="cover-bg" src={look.cover} alt="" /><div className="cover-shade" /></> : <Pattern {...look} />}
       {look.doodle >= 0 && (
         <svg className={`doodle ${band && look.top ? 'bottom' : 'top'}`} viewBox="0 0 280 120" preserveAspectRatio="none" aria-hidden="true">
           <path d={DOODLES[look.doodle]} pathLength="1" />
@@ -109,18 +111,21 @@ function buildCards(w, title, stamp) {
   const a = w.topArtists[0];
   const tracks = w.topTracks;
   const song = (x) => (x?.name && x?.artist ? { name: x.name, artist: x.artist } : null);
-  const top = (n) => song(tracks[n] ?? tracks[0]);
-  const artistSong = song(tracks.find((t) => t.artist === a?.name)) ?? top(2);
+  // The music counts up from your #5; your #1 is saved for the "Your top songs" reveal.
+  const top = (n) => song(tracks[Math.min(n, tracks.length - 1)]);
+  const isNo1 = (x) => x && tracks[0] && x.name === tracks[0].name && x.artist === tracks[0].artist;
+  const notNo1 = (x) => (isNo1(x) ? null : x);
+  const artistSong = song(tracks.find((t, n) => n > 0 && t.artist === a?.name)) ?? top(2);
 
   cards.push(
     {
-      key: 'hi', label: 'Intro', kind: 'teaser', song: top(0),
+      key: 'hi', label: 'Intro', kind: 'teaser', song: top(4),
       body: <><p className="tease">Your story,<br />rewound.</p><p className="k">{title}. Tap to start.</p></>,
       extra: <p className={`stamp ${stamp.length > 4 ? 'long' : ''}`} aria-hidden="true">{stamp}</p>,
     },
-    { key: 'min-t', label: 'Minutes', kind: 'teaser', song: top(0), body: <p className="tease">You pressed play.<br />We kept count.</p> },
+    { key: 'min-t', label: 'Minutes', kind: 'teaser', song: top(4), body: <p className="tease">You pressed play.<br />We kept count.</p> },
     {
-      key: 'min', label: 'Minutes listened', kind: 'big', song: top(0),
+      key: 'min', label: 'Minutes listened', kind: 'big', song: top(4),
       body: (
         <>
           <p className="k">{title}, you listened for</p>
@@ -133,9 +138,9 @@ function buildCards(w, title, stamp) {
   );
   if (w.topGenres.length) {
     cards.push(
-      { key: 'genre-t', label: 'Genres', kind: 'teaser', song: top(1), body: <><p className="tease">Taste like yours<br />won't sit still.</p><p className="k">Let's name it anyway.</p></> },
+      { key: 'genre-t', label: 'Genres', kind: 'teaser', song: top(3), body: <><p className="tease">Taste like yours<br />won't sit still.</p><p className="k">Let's name it anyway.</p></> },
       {
-        key: 'genre', label: 'Top genres', kind: 'list', song: top(1),
+        key: 'genre', label: 'Top genres', kind: 'list', song: top(3),
         body: (
           <>
             <p className="big title">Your top genres</p>
@@ -157,7 +162,7 @@ function buildCards(w, title, stamp) {
         ),
       },
       {
-        key: 'artist', label: 'Top artist', kind: 'big', song: artistSong,
+        key: 'artist', label: 'Top artist', kind: 'big', song: artistSong, cover: a.image,
         body: (
           <>
             <Art src={a.image} round className="story-art hero" />
@@ -168,31 +173,12 @@ function buildCards(w, title, stamp) {
       },
     );
   }
-  if (tracks.length) {
-    cards.push({
-      key: 'songs', label: 'Top songs', kind: 'list', song: top(0),
-      body: (
-        <>
-          <p className="big title">Your top songs</p>
-          <ol className="story-list">
-            {tracks.map((t, i) => (
-              <li key={t.id}>
-                <b className="n">{i + 1}</b>
-                <Art src={t.image} />
-                <span><b>{t.name}</b><span className="dim">{t.artist}</span></span>
-              </li>
-            ))}
-          </ol>
-        </>
-      ),
-    });
-  }
   if (w.obsession) {
     const o = w.obsession;
     cards.push(
-      { key: 'obsession-t', label: 'Obsession', kind: 'teaser', song: song(o), body: <p className="tease">One song wouldn't<br />let you go.</p> },
+      { key: 'obsession-t', label: 'Obsession', kind: 'teaser', song: notNo1(song(o)) ?? top(2), body: <p className="tease">One song wouldn't<br />let you go.</p> },
       {
-        key: 'obsession', label: 'Obsession', kind: 'big', song: song(o),
+        key: 'obsession', label: 'Obsession', kind: 'big', song: notNo1(song(o)) ?? top(2), cover: o.image,
         body: (
           <>
             <Art src={o.image} className="story-art square pop" />
@@ -206,7 +192,7 @@ function buildCards(w, title, stamp) {
   if (w.likedCount) {
     const f = w.firstLiked;
     cards.push({
-      key: 'liked', label: 'Liked songs', kind: 'big', song: song(f) ?? top(0),
+      key: 'liked', label: 'Liked songs', kind: 'big', song: notNo1(song(f)) ?? top(2),
       body: (
         <>
           <p className="k">{title}, you liked</p>
@@ -226,7 +212,7 @@ function buildCards(w, title, stamp) {
   }
   if (w.eras.length >= 2) {
     cards.push({
-      key: 'eras', label: 'Monthly eras', kind: 'list', song: top(3),
+      key: 'eras', label: 'Monthly eras', kind: 'list', song: top(2),
       body: (
         <>
           <p className="big title">Your eras</p>
@@ -241,7 +227,7 @@ function buildCards(w, title, stamp) {
   }
   if (w.personality) {
     cards.push({
-      key: 'me', label: 'Listening personality', kind: 'big', song: top(4),
+      key: 'me', label: 'Listening personality', kind: 'big', song: top(1),
       body: (
         <>
           <div className="pin" aria-hidden="true">★</div>
@@ -255,6 +241,29 @@ function buildCards(w, title, stamp) {
         </>
       ),
     });
+  }
+  // Last stop before the summary, so your #1 song finally plays.
+  if (tracks.length) {
+    cards.push(
+      { key: 'songs-t', label: 'Top songs', kind: 'teaser', song: top(1), body: <p className="tease">One song stood<br />above the rest.</p> },
+      {
+        key: 'songs', label: 'Top songs', kind: 'list', song: top(0), cover: tracks[0].image,
+        body: (
+          <>
+            <p className="big title">Your top songs</p>
+            <ol className="story-list">
+              {tracks.map((t, i) => (
+                <li key={t.id}>
+                  <b className="n">{i + 1}</b>
+                  <Art src={t.image} />
+                  <span><b>{t.name}</b><span className="dim">{t.artist}</span></span>
+                </li>
+              ))}
+            </ol>
+          </>
+        ),
+      },
+    );
   }
   cards.push({
     key: 'summary', label: 'Summary', kind: 'list', song: top(0),
@@ -355,7 +364,7 @@ function Story({ data, title, stamp, onExit }) {
   const cardRef = useRef(null);
   const down = useRef(null);
   const cards = buildCards(data, title, stamp);
-  const [looks] = useState(() => randomLooks(cards.map((c) => c.kind)));
+  const [looks] = useState(() => randomLooks(cards));
   const [playing, unlock] = useCardMusic(cards[i].song, soundOn, i);
   const go = (d) => { setDir(d); setI((n) => Math.min(cards.length - 1, Math.max(0, n + d))); };
 

@@ -258,7 +258,12 @@ h2 { font-size: 1.4rem; font-weight: 800; letter-spacing: -0.025em; }
 .story-card.pad-top { padding-top: 60cqw; }
 .sc-body { position: relative; z-index: 1; display: flex; flex-direction: column; flex: 1; min-height: 0; }
 .k-teaser .sc-body { justify-content: center; align-items: center; text-align: center; }
-.k-big .sc-body { justify-content: center; }
+.k-big .sc-body, .k-list .sc-body { justify-content: center; }
+/* Album background: the card's own cover art, blown up and blurred, darkened so text stays readable */
+.story-card.on-cover { --bgc: #121212; --f: #fff; }
+.cover-bg { position: absolute; inset: -15%; width: 130%; height: 130%; object-fit: cover; filter: blur(7cqw) saturate(1.3); pointer-events: none; }
+.cover-shade { position: absolute; inset: 0; background: rgb(0 0 0 / 0.45); }
+.on-cover .story-art.hero, .on-cover .story-art.pop { box-shadow: 0 6cqw 12cqw rgb(0 0 0 / 0.45); }
 .story-card .tease { font-weight: 800; font-size: 2.15em; letter-spacing: -0.035em; line-height: 1.08; margin-bottom: 0.45em; }
 .story-card .k { font-weight: 700; font-size: 1em; line-height: 1.35; opacity: 0.9; }
 .story-card .big { font-weight: 900; letter-spacing: -0.045em; line-height: 0.95; }
@@ -280,7 +285,8 @@ h2 { font-size: 1.4rem; font-weight: 800; letter-spacing: -0.025em; }
 .story-list .n { color: var(--a); font-size: 1.3em; }
 .story-card.on-light .story-list .n { color: inherit; }
 .story-list img, .story-list .ph { width: 3.2em; height: 3.2em; border-radius: 4px; object-fit: cover; }
-.story-list b, .story-list .dim { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.story-list li > span { min-width: 0; }
+.story-list b, .story-list .dim { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } /* block, or "…" never shows */
 .story-list li, .eras p { animation: sc-rise 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
 .story-list li:nth-child(2), .eras p:nth-child(2), .tape li:nth-child(2) span { animation-delay: 0.06s; }
 .story-list li:nth-child(3), .eras p:nth-child(3), .tape li:nth-child(3) span { animation-delay: 0.12s; }
@@ -314,7 +320,7 @@ h2 { font-size: 1.4rem; font-weight: 800; letter-spacing: -0.025em; }
   position: absolute; left: 1.5cqw; bottom: 3cqw; writing-mode: vertical-rl; rotate: 180deg; font-weight: 900; font-size: 9cqw;
   letter-spacing: -0.05em; line-height: 1; color: var(--a); -webkit-text-stroke: 0.6cqw var(--bgc); paint-order: stroke fill;
 }
-.summary { display: grid; grid-template-columns: 1fr 1fr; gap: 1.1em 0.8em; }
+.summary { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.1em 0.8em; } /* minmax: long names can't widen a column */
 .summary b { display: block; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .summary .stat { font-size: 1.7em; font-weight: 900; letter-spacing: -0.03em; }
 .stamp {
