@@ -2,6 +2,7 @@ import { User } from './models/User.js';
 import { spotifyGet } from './spotify.js';
 import { insertPlays } from './importer.js';
 import { saveTrack } from './enrich.js';
+import { forgetRevoked } from './forget.js';
 
 const EVERY_MS = 30 * 60_000;
 
@@ -27,6 +28,7 @@ export async function pollUser(user) {
 
 export function startPoller() {
   const run = async () => {
+    await forgetRevoked().catch((err) => console.error('Forgetting removed users failed:', err.message));
     for (const user of await User.find()) {
       try {
         const added = await pollUser(user);

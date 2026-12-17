@@ -3,6 +3,7 @@ import { User } from '../models/User.js';
 import { pollUser } from '../poller.js';
 import { syncLibrary } from '../library.js';
 import { enrichFor } from '../enrich.js';
+import { forgetRevoked } from '../forget.js';
 
 const LIBRARY_EVERY_MS = 6 * 3600_000;
 const MIN_GAP_MS = 25 * 60_000; // a timer set to every minute once spent Spotify's whole daily quota
@@ -20,6 +21,11 @@ cronRouter.get('/', async (req, res) => {
   await User.updateMany({}, { cronAt: new Date(started) });
 
   const report = { users: [] };
+  try {
+    report.forgotten = await forgetRevoked(); // people who removed Echoes on Spotify's side 3+ days ago
+  } catch (err) {
+    report.forgetError = err.message;
+  }
   for (const user of await User.find()) {
     const r = { name: user.displayName };
     try {

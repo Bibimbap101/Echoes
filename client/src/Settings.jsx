@@ -1,8 +1,8 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { prefs, setPref } from './prefs.js';
 import { RANGES, useSound } from './ui.jsx';
 
-const START_PAGES = [['home', 'Home'], ['top', 'Top'], ['stats', 'Stats'], ['wrapped', 'Wrapped']];
+const START_PAGES = [['home', 'Home'], ['top', 'Top'], ['stats', 'Stats'], ['wrapped', 'Mixtape']];
 const DEFAULT_RANGES = [['', 'Each page decides'], ...RANGES.filter(([id]) => id !== 'custom').map(([id, label]) => [id, label])];
 
 function Switch({ label, hint, on, onChange }) {
@@ -22,6 +22,39 @@ function Choice({ label, hint, value, options, onChange }) {
         {options.map(([id, name]) => <option key={id} value={id}>{name}</option>)}
       </select>
     </label>
+  );
+}
+
+// Tap once to arm, tap again within 4s to erase everything Echoes saved about you.
+function DeleteData({ onDeleted }) {
+  const [armed, setArmed] = useState(false);
+  const [error, setError] = useState(null);
+  useEffect(() => {
+    if (!armed) return;
+    const t = setTimeout(() => setArmed(false), 4000);
+    return () => clearTimeout(t);
+  }, [armed]);
+
+  async function tap() {
+    if (!armed) return setArmed(true);
+    setError(null);
+    const res = await fetch('/api/auth/delete', { method: 'POST' }).catch(() => null);
+    if (res?.ok) return onDeleted();
+    setArmed(false);
+    setError("Couldn't delete your data. Try again.");
+  }
+
+  return (
+    <div className="danger-zone">
+      <p className="sub">
+        Erases your plays, Liked Songs and imported history from Echoes right away, then logs you out.
+        To also stop Spotify access, remove Echoes at <a className="up" href="https://www.spotify.com/account/apps/" target="_blank" rel="noreferrer">spotify.com/account/apps</a>.
+      </p>
+      <button className={`button ghost danger${armed ? ' armed' : ''}`} onClick={tap}>
+        {armed ? 'Tap again to delete everything' : 'Delete my data'}
+      </button>
+      {error && <p className="error" role="alert">{error}</p>}
+    </div>
   );
 }
 
@@ -53,8 +86,10 @@ export default function Settings({ onLogout }) {
         <div className="account-actions">
           <a className="button ghost" href="#/import">Import history</a>
           <a className="button ghost" href="#/privacy">Privacy</a>
+          <a className="button ghost" href="#/terms">Terms</a>
           <button className="button ghost" onClick={onLogout}>Log out</button>
         </div>
+        <DeleteData onDeleted={onLogout} />
       </section>
     </div>
   );

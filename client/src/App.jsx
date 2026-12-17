@@ -8,6 +8,7 @@ import NowPlaying, { useNowPlaying } from './NowPlaying.jsx';
 import Settings from './Settings.jsx';
 import { prefs, setPref } from './prefs.js';
 import Privacy from './Privacy.jsx';
+import Terms from './Terms.jsx';
 import { Eq, SoundToggle } from './ui.jsx';
 import { forgetCache } from './api.js';
 
@@ -16,7 +17,7 @@ const PAGES = [
   ['home', 'Home', 'M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z'],
   ['top', 'Top', 'M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM17 5h3v2a4 4 0 0 1-3 4M7 5H4v2a4 4 0 0 0 3 4'],
   ['stats', 'Stats', 'M3 21h18M6 17v-6M11 17V5M16 17v-9M21 17v-3'],
-  ['wrapped', 'Wrapped', 'M12 3l2 5.5L19.5 10.5 14 12.5 12 18l-2-5.5-5.5-2L10 8.5zM19 3v4M17 5h4'],
+  ['wrapped', 'Mixtape', 'M12 3l2 5.5L19.5 10.5 14 12.5 12 18l-2-5.5-5.5-2L10 8.5zM19 3v4M17 5h4'],
   ['import', 'Your data', 'M16 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0zM4 21a8 8 0 0 1 16 0'],
 ];
 
@@ -124,8 +125,8 @@ export default function App() {
 
   if (me === undefined) return <main className="center" aria-busy="true" />;
 
-  if (!me && page === 'privacy') {
-    return <main className="main"><Privacy /><p><a className="sub" href="#/">← Back</a></p></main>;
+  if (!me && (page === 'privacy' || page === 'terms')) {
+    return <main className="main">{page === 'privacy' ? <Privacy /> : <Terms />}<p><a className="sub" href="#/">← Back</a></p></main>;
   }
 
   if (!me && error === 'not_on_list') return <NotOnList />;
@@ -137,7 +138,7 @@ export default function App() {
         <p className="sub">Your listening, all year round.</p>
         {error && <p className="error">Login didn't work ({error}). Try again.</p>}
         <a className="button" href="/api/auth/login">Log in with Spotify</a>
-        <a className="sub" href="#/privacy">Privacy</a>
+        <p className="sub">By logging in, you agree to the <a className="up" href="#/terms">Terms</a> and <a className="up" href="#/privacy">Privacy</a> policy.</p>
       </main>
     );
   }
@@ -190,6 +191,7 @@ export default function App() {
         {page === 'stats' && <Stats />}
         {page === 'wrapped' && <Wrapped />}
         {page === 'privacy' && <Privacy />}
+        {page === 'terms' && <Terms />}
         {page === 'settings' && <Settings onLogout={logout} />}
       </main>
       <NowPlaying np={np} at={at} />

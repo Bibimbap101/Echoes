@@ -189,6 +189,11 @@ h2 { font-size: 1.4rem; font-weight: 800; letter-spacing: -0.025em; }
 .account { display: flex; align-items: center; gap: 16px; }
 .account img { width: 64px; height: 64px; border-radius: 50%; }
 .account-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.danger-zone { display: grid; gap: 12px; justify-items: start; padding-top: 16px; border-top: 1px solid var(--pill); }
+.danger-zone .sub { line-height: 1.5; }
+.ghost.danger { border-color: var(--down); color: var(--down); transition: transform 0.1s, background-color 0.15s, color 0.15s; }
+.ghost.danger:hover { border-color: var(--down); }
+.ghost.danger.armed { background: var(--down); color: var(--black); }
 .stats, .log { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
 .stats b { color: var(--acc); }
 .log { font-size: 0.85rem; color: var(--sub); }

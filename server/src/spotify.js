@@ -35,7 +35,16 @@ export function applyTokens(user, t) {
 }
 
 async function refresh(user) {
-  applyTokens(user, await tokenRequest({ grant_type: 'refresh_token', refresh_token: user.refreshToken }));
+  let tokens;
+  try {
+    tokens = await tokenRequest({ grant_type: 'refresh_token', refresh_token: user.refreshToken });
+  } catch (err) {
+    // invalid_grant = the user removed Echoes on Spotify's side; forgetRevoked() deletes their data later
+    if (/invalid_grant/.test(err.message) && !user.revokedAt) await User.updateOne({ _id: user._id }, { revokedAt: new Date() });
+    throw err;
+  }
+  applyTokens(user, tokens);
+  user.revokedAt = undefined;
   await user.save();
 }
 

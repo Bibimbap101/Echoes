@@ -394,7 +394,7 @@ function Story({ data, title, stamp, onExit }) {
     try {
       // 360px card × 3 = a 1080 × 1920 story image
       const url = await toPng(cardRef.current.querySelector('.story-card'), { pixelRatio: 3, cacheBust: true });
-      const link = Object.assign(document.createElement('a'), { href: url, download: `echoes-wrapped-${i + 1}.png` });
+      const link = Object.assign(document.createElement('a'), { href: url, download: `echoes-mixtape-${i + 1}.png` });
       link.click();
       play('ok');
     } finally {
@@ -465,9 +465,9 @@ export default function Wrapped() {
   return (
     <div className="page">
       <section className="wrapped-start">
-        <p className="logo">Echoes Wrapped</p>
+        <p className="logo">Echoes Mixtape</p>
         <p className="hero-name">Your story, any time.</p>
-        <div className="pills" role="group" aria-label="Wrapped range">
+        <div className="pills" role="group" aria-label="Mixtape range">
           {CHOICES.map(([id, label]) => (
             <button key={id} className="pill" aria-pressed={choice === id} onClick={() => setChoice(id)}>{label}</button>
           ))}
@@ -478,9 +478,9 @@ export default function Wrapped() {
             <label className="sub">To <input type="date" value={to} min={from || undefined} onChange={(e) => setTo(e.target.value)} /></label>
           </div>
         )}
-        <button className="button" onClick={play} disabled={!query || state.loading}>{state.loading ? 'Wrapping…' : 'Play my Wrapped'}</button>
+        <button className="button" onClick={play} disabled={!query || state.loading}>{state.loading ? 'Mixing…' : 'Play my Mixtape'}</button>
         {state.error?.message === 'empty' && <p className="sub">No streams in this range yet. Try All time, or import your history on the Your data page.</p>}
-        {state.error && state.error.message !== 'empty' && <p className="error">Couldn't build your Wrapped: {state.error.message}</p>}
+        {state.error && state.error.message !== 'empty' && <p className="error">Couldn't build your Mixtape: {state.error.message}</p>}
       </section>
     </div>
   );

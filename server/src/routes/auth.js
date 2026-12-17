@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import crypto from 'node:crypto';
 import { User } from '../models/User.js';
+import { deleteUserData } from '../forget.js';
 import { exchangeCode, applyTokens, pauseSpotify, LONG_PAUSE_S } from '../spotify.js';
 import { TZ } from '../stats.js';
 import { pollUser } from '../poller.js';
@@ -63,7 +64,7 @@ authRouter.get('/callback', async (req, res) => {
   if (!meRes.ok) return res.status(meRes.status).send(`Spotify said ${meRes.status}: ${await meRes.text()}`);
   const me = await meRes.json();
 
-  const fields = { displayName: me.display_name, imageUrl: me.images?.[0]?.url };
+  const fields = { displayName: me.display_name, imageUrl: me.images?.[0]?.url, revokedAt: null }; // logging in again undoes a removal
   applyTokens(fields, tokens);
   const saved = await User.findOneAndUpdate({ spotifyId: me.id }, fields, { upsert: true, new: true });
   pollUser(saved).catch((err) => console.error('First poll failed:', err.message)); // start saving plays right away
@@ -73,6 +74,13 @@ authRouter.get('/callback', async (req, res) => {
 });
 
 authRouter.post('/logout', (req, res) => {
+  res.clearCookie('uid');
+  res.sendStatus(204);
+});
+
+// Spotify's terms: people must be able to disconnect and have their data deleted.
+authRouter.post('/delete', requireUser, async (req, res) => {
+  await deleteUserData(req.user._id);
   res.clearCookie('uid');
   res.sendStatus(204);
 });

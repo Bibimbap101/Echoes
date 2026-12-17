@@ -11,6 +11,7 @@ const userSchema = new mongoose.Schema(
     tokenExpiresAt: { type: Date, required: true },
     enrichPausedUntil: Date, // Spotify blocked the app for a long time; no Spotify calls at all until then
     cronAt: Date, // last time /api/cron did real work
+    revokedAt: Date, // first time Spotify refused our refresh token (access removed); data is deleted 3 days later
     nowTrackId: String, // song /api/now-playing last saw; when it changes, the one before just ended
     library: {
       savedAlbums: Number,
